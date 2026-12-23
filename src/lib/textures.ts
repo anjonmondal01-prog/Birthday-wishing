@@ -233,3 +233,184 @@ export function createSkyTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+/**
+ * Generates organic dino skin color, bump, and roughness maps for Pixar-style realism.
+ */
+export function createDinoSkinTextures(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  // Warm golden-amber base
+  ctx.fillStyle = '#f4c23e';
+  ctx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#929292';
+  rCtx.fillRect(0, 0, size, size);
+
+  let seed = 7331;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Soft subsurface mottling patches
+  for (let i = 0; i < 160; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 12 + rand() * 32;
+    const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
+    const warm = rand() > 0.45;
+    grad.addColorStop(0, warm ? 'rgba(232, 166, 36, 0.14)' : 'rgba(255, 224, 128, 0.14)');
+    grad.addColorStop(1, 'rgba(244, 194, 62, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Subtle organic micro-pebbled pores & freckles
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 0.8 + rand() * 2.1;
+
+    bCtx.fillStyle = rand() > 0.5 ? 'rgba(165,165,165,0.28)' : 'rgba(95,95,95,0.28)';
+    bCtx.beginPath();
+    bCtx.arc(x, y, r, 0, Math.PI * 2);
+    bCtx.fill();
+
+    if (rand() > 0.82) {
+      ctx.fillStyle = `rgba(205, 138, 28, ${0.08 + rand() * 0.1})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rCtx.fillStyle = rand() > 0.5 ? 'rgba(120,120,120,0.22)' : 'rgba(165,165,165,0.22)';
+    rCtx.beginPath();
+    rCtx.arc(x, y, r, 0, Math.PI * 2);
+    rCtx.fill();
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(2, 2);
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(2, 2);
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(2, 2);
+
+  return { map, bumpMap, roughnessMap };
+}
+
+/**
+ * Generates a detailed radial iris texture with limbal ring and fibrous depth.
+ */
+export function createIrisTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size * 0.48;
+
+  // Radial emerald-to-hazel depth gradient
+  const grad = ctx.createRadialGradient(cx, cy, radius * 0.22, cx, cy, radius);
+  grad.addColorStop(0, '#5a8f49');
+  grad.addColorStop(0.35, '#2f6835');
+  grad.addColorStop(0.78, '#1b4222');
+  grad.addColorStop(1, '#0c2111');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  let seed = 5150;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Radial iris fibers
+  for (let i = 0; i < 180; i++) {
+    const angle = (i / 180) * Math.PI * 2 + (rand() - 0.5) * 0.04;
+    const innerR = radius * (0.24 + rand() * 0.12);
+    const outerR = radius * (0.72 + rand() * 0.2);
+    ctx.strokeStyle =
+      rand() > 0.45
+        ? `rgba(146, 204, 118, ${0.18 + rand() * 0.22})`
+        : `rgba(18, 48, 24, ${0.25 + rand() * 0.25})`;
+    ctx.lineWidth = 0.8 + rand() * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+    ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
+    ctx.stroke();
+  }
+
+  // Warm golden inner collarette ring
+  const ringGrad = ctx.createRadialGradient(cx, cy, radius * 0.24, cx, cy, radius * 0.45);
+  ringGrad.addColorStop(0, 'rgba(218, 178, 72, 0.38)');
+  ringGrad.addColorStop(1, 'rgba(218, 178, 72, 0)');
+  ctx.fillStyle = ringGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Generates a subtle cotton twill / linen weave bump map for the chef jacket and hat.
+ */
+export function createFabricTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y += 2) {
+    ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
+    ctx.fillRect(0, y, size, 1);
+  }
+  for (let x = 0; x < size; x += 2) {
+    ctx.fillStyle = x % 4 === 0 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+    ctx.fillRect(x, 0, 1, size);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  return tex;
+}

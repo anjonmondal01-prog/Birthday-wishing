@@ -8,8 +8,36 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@keyframes cinemaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-cinema-in {
+  animation: cinemaFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle dark scrollbar for long poetic end-card on compact screens */
+.cinema-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.cinema-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cinema-scroll::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.25);
+  border-radius: 9999px;
 }
 
 @media (prefers-color-scheme: dark) {

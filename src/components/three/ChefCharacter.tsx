@@ -2,6 +2,11 @@
 
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import {
+  createDinoSkinTextures,
+  createFabricTexture,
+  createIrisTexture,
+} from '@/lib/textures';
 
 export interface ChefCharacterRig {
   root: React.RefObject<THREE.Group | null>;
@@ -35,37 +40,63 @@ interface ChefCharacterProps {
 }
 
 export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
+  const skinTextures = useMemo(() => createDinoSkinTextures(), []);
+  const irisTexture = useMemo(() => createIrisTexture(), []);
+  const fabricBump = useMemo(() => createFabricTexture(), []);
+
   const skinMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#f5c642',
-        roughness: 0.62,
+        map: skinTextures.map,
+        bumpMap: skinTextures.bumpMap,
+        bumpScale: 0.0045,
+        roughnessMap: skinTextures.roughnessMap,
+        roughness: 0.56,
         metalness: 0.0,
-        sheen: 0.4,
-        sheenRoughness: 0.65,
-        sheenColor: new THREE.Color('#fff0b3'),
+        sheen: 0.55,
+        sheenRoughness: 0.55,
+        sheenColor: new THREE.Color('#ffe8a3'),
+        clearcoat: 0.08,
+        clearcoatRoughness: 0.45,
       }),
-    []
+    [skinTextures]
+  );
+
+  const crestMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#df8b22',
+        bumpMap: skinTextures.bumpMap,
+        bumpScale: 0.003,
+        roughness: 0.48,
+        sheen: 0.35,
+        sheenColor: new THREE.Color('#ffd080'),
+      }),
+    [skinTextures]
   );
 
   const bellyMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#fbf0c6',
-        roughness: 0.68,
+        color: '#fcf2cc',
+        bumpMap: skinTextures.bumpMap,
+        bumpScale: 0.0025,
+        roughness: 0.64,
         metalness: 0.0,
-        sheen: 0.25,
+        sheen: 0.3,
         sheenColor: new THREE.Color('#ffffff'),
       }),
-    []
+    [skinTextures]
   );
 
   const clawMat = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
-        color: '#6b4326',
-        roughness: 0.45,
+      new THREE.MeshPhysicalMaterial({
+        color: '#5a361d',
+        roughness: 0.24,
         metalness: 0.05,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.2,
       }),
     []
   );
@@ -73,11 +104,79 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
   const hatMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#f7f8fa',
-        roughness: 0.72,
+        color: '#f8f9fb',
+        bumpMap: fabricBump,
+        bumpScale: 0.0035,
+        roughness: 0.78,
         metalness: 0.0,
-        sheen: 0.3,
+        sheen: 0.4,
+        sheenRoughness: 0.65,
         sheenColor: new THREE.Color('#ffffff'),
+      }),
+    [fabricBump]
+  );
+
+  const jacketMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#f3f4f6',
+        bumpMap: fabricBump,
+        bumpScale: 0.004,
+        roughness: 0.76,
+        metalness: 0.0,
+        sheen: 0.35,
+        sheenRoughness: 0.65,
+        sheenColor: new THREE.Color('#ffffff'),
+      }),
+    [fabricBump]
+  );
+
+  const neckerchiefMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#b9382c',
+        bumpMap: fabricBump,
+        bumpScale: 0.003,
+        roughness: 0.62,
+        sheen: 0.45,
+        sheenColor: new THREE.Color('#ff9d8f'),
+      }),
+    [fabricBump]
+  );
+
+  const buttonMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#e6c267',
+        roughness: 0.22,
+        metalness: 0.65,
+        clearcoat: 0.7,
+      }),
+    []
+  );
+
+  const irisMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        map: irisTexture,
+        roughness: 0.22,
+        metalness: 0.05,
+      }),
+    [irisTexture]
+  );
+
+  const corneaMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#ffffff',
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.02,
+        metalness: 0.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.02,
+        ior: 1.45,
+        depthWrite: false,
       }),
     []
   );
@@ -85,14 +184,14 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
   // Pleat positions around the puffy chef hat crown
   const hatPuffs = useMemo(() => {
     const puffs: Array<{ pos: [number, number, number]; scale: [number, number, number] }> = [
-      { pos: [0, 0.24, 0], scale: [0.22, 0.16, 0.22] },
+      { pos: [0, 0.245, 0], scale: [0.225, 0.165, 0.225] },
     ];
-    const count = 8;
+    const count = 10;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
       puffs.push({
-        pos: [Math.cos(a) * 0.145, 0.21, Math.sin(a) * 0.145],
-        scale: [0.13, 0.135, 0.13],
+        pos: [Math.cos(a) * 0.148, 0.212, Math.sin(a) * 0.148],
+        scale: [0.125, 0.135, 0.125],
       });
     }
     return puffs;
@@ -107,12 +206,44 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
           <sphereGeometry args={[0.31, 48, 36]} />
         </mesh>
 
-        {/* Cream Oval Belly Patch */}
-        <mesh position={[0, -0.02, 0.215]} scale={[0.72, 0.9, 0.42]} material={bellyMat} receiveShadow>
-          <sphereGeometry args={[0.24, 36, 28]} />
+        {/* Tailored Double-Breasted Chef Jacket */}
+        <mesh position={[0, 0.015, 0.012]} scale={[1.035, 1.08, 0.955]} material={jacketMat} castShadow receiveShadow>
+          <sphereGeometry args={[0.312, 48, 36, 0, Math.PI * 2, 0.18, Math.PI * 0.68]} />
         </mesh>
 
-        {/* Cute Chubby Tail in Back */}
+        {/* Double-Breasted Front Lapel Flap */}
+        <mesh position={[0, 0.04, 0.225]} scale={[0.58, 0.85, 0.34]} material={jacketMat} castShadow receiveShadow>
+          <sphereGeometry args={[0.22, 32, 24]} />
+        </mesh>
+
+        {/* Brass Chef Jacket Buttons (2x2 double-breasted) */}
+        {[
+          [-0.052, 0.12, 0.292],
+          [0.052, 0.12, 0.292],
+          [-0.056, 0.02, 0.305],
+          [0.056, 0.02, 0.305],
+          [-0.052, -0.08, 0.296],
+          [0.052, -0.08, 0.296],
+        ].map((pos, idx) => (
+          <mesh key={idx} position={pos as [number, number, number]} material={buttonMat} castShadow>
+            <sphereGeometry args={[0.012, 14, 12]} />
+          </mesh>
+        ))}
+
+        {/* Chef Neckerchief & Collar */}
+        <mesh position={[0, 0.28, 0.03]} rotation={[0.18, 0, 0]} material={neckerchiefMat} castShadow>
+          <torusGeometry args={[0.155, 0.034, 16, 36]} />
+        </mesh>
+        <mesh position={[0.02, 0.22, 0.195]} rotation={[0.35, 0.15, -0.2]} scale={[0.7, 1.35, 0.45]} material={neckerchiefMat}>
+          <coneGeometry args={[0.042, 0.095, 16]} />
+        </mesh>
+
+        {/* Cream Oval Belly Patch (visible beneath jacket hem) */}
+        <mesh position={[0, -0.14, 0.19]} scale={[0.62, 0.55, 0.38]} material={bellyMat} receiveShadow>
+          <sphereGeometry args={[0.21, 32, 24]} />
+        </mesh>
+
+        {/* Cute Chubby Tail in Back + Dorsal Ridge */}
         <mesh
           position={[0, -0.18, -0.26]}
           rotation={[0.5, 0, 0]}
@@ -121,6 +252,14 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
         >
           <coneGeometry args={[0.16, 0.32, 24]} />
         </mesh>
+        {[
+          [0, -0.11, -0.32, 0.65],
+          [0, -0.17, -0.38, 0.85],
+        ].map(([x, y, z, rx], idx) => (
+          <mesh key={idx} position={[x, y, z]} rotation={[-rx, 0, 0]} material={crestMat}>
+            <coneGeometry args={[0.024, 0.055, 12]} />
+          </mesh>
+        ))}
 
         {/* Head Group (pivots from neck) */}
         <group ref={rig.headGroup} position={[0, 0.34, 0.02]}>
@@ -174,26 +313,29 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
           <group ref={rig.leftEyeGroup} position={[-0.098, 0.165, 0.225]} rotation={[0, -0.2, 0]}>
             {/* Sclera */}
             <mesh scale={[0.92, 1.08, 0.65]}>
-              <sphereGeometry args={[0.056, 28, 24]} />
-              <meshPhysicalMaterial color="#ffffff" roughness={0.12} clearcoat={1.0} />
+              <sphereGeometry args={[0.056, 32, 28]} />
+              <meshPhysicalMaterial color="#fcfcfc" roughness={0.1} clearcoat={1.0} />
             </mesh>
-            {/* Emerald Green Iris Ring */}
-            <mesh position={[0, 0, 0.024]} scale={[0.92, 1.06, 0.55]}>
-              <sphereGeometry args={[0.041, 24, 20]} />
-              <meshStandardMaterial color="#234d28" roughness={0.2} />
+            {/* Textured Emerald Iris */}
+            <mesh position={[0, 0, 0.024]} scale={[0.92, 1.06, 0.55]} material={irisMat}>
+              <sphereGeometry args={[0.041, 28, 24]} />
             </mesh>
             {/* Jet-Black Pupil */}
-            <mesh position={[0, 0, 0.031]} scale={[0.9, 1.04, 0.48]}>
-              <sphereGeometry args={[0.034, 24, 20]} />
-              <meshPhysicalMaterial color="#0b0c0e" roughness={0.05} clearcoat={1.0} />
+            <mesh position={[0, 0, 0.032]} scale={[0.88, 1.02, 0.46]}>
+              <sphereGeometry args={[0.027, 24, 20]} />
+              <meshPhysicalMaterial color="#07080a" roughness={0.04} clearcoat={1.0} />
+            </mesh>
+            {/* Glossy Corneal Dome */}
+            <mesh position={[0, 0, 0.015]} scale={[0.93, 1.09, 0.72]} material={corneaMat}>
+              <sphereGeometry args={[0.054, 28, 24]} />
             </mesh>
             {/* Specular Catchlights */}
-            <mesh position={[0.014, 0.018, 0.046]}>
-              <sphereGeometry args={[0.0095, 12, 12]} />
+            <mesh position={[0.014, 0.018, 0.047]}>
+              <sphereGeometry args={[0.009, 12, 12]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
-            <mesh position={[-0.012, -0.014, 0.044]}>
-              <sphereGeometry args={[0.0045, 10, 10]} />
+            <mesh position={[-0.012, -0.014, 0.045]}>
+              <sphereGeometry args={[0.0042, 10, 10]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
             {/* Upper Eyelid */}
@@ -221,23 +363,25 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
           {/* RIGHT EYE (viewer's right, character's left) */}
           <group ref={rig.rightEyeGroup} position={[0.098, 0.165, 0.225]} rotation={[0, 0.2, 0]}>
             <mesh scale={[0.92, 1.08, 0.65]}>
-              <sphereGeometry args={[0.056, 28, 24]} />
-              <meshPhysicalMaterial color="#ffffff" roughness={0.12} clearcoat={1.0} />
+              <sphereGeometry args={[0.056, 32, 28]} />
+              <meshPhysicalMaterial color="#fcfcfc" roughness={0.1} clearcoat={1.0} />
             </mesh>
-            <mesh position={[0, 0, 0.024]} scale={[0.92, 1.06, 0.55]}>
-              <sphereGeometry args={[0.041, 24, 20]} />
-              <meshStandardMaterial color="#234d28" roughness={0.2} />
+            <mesh position={[0, 0, 0.024]} scale={[0.92, 1.06, 0.55]} material={irisMat}>
+              <sphereGeometry args={[0.041, 28, 24]} />
             </mesh>
-            <mesh position={[0, 0, 0.031]} scale={[0.9, 1.04, 0.48]}>
-              <sphereGeometry args={[0.034, 24, 20]} />
-              <meshPhysicalMaterial color="#0b0c0e" roughness={0.05} clearcoat={1.0} />
+            <mesh position={[0, 0, 0.032]} scale={[0.88, 1.02, 0.46]}>
+              <sphereGeometry args={[0.027, 24, 20]} />
+              <meshPhysicalMaterial color="#07080a" roughness={0.04} clearcoat={1.0} />
             </mesh>
-            <mesh position={[0.014, 0.018, 0.046]}>
-              <sphereGeometry args={[0.0095, 12, 12]} />
+            <mesh position={[0, 0, 0.015]} scale={[0.93, 1.09, 0.72]} material={corneaMat}>
+              <sphereGeometry args={[0.054, 28, 24]} />
+            </mesh>
+            <mesh position={[0.014, 0.018, 0.047]}>
+              <sphereGeometry args={[0.009, 12, 12]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
-            <mesh position={[-0.012, -0.014, 0.044]}>
-              <sphereGeometry args={[0.0045, 10, 10]} />
+            <mesh position={[-0.012, -0.014, 0.045]}>
+              <sphereGeometry args={[0.0042, 10, 10]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
             <mesh
@@ -316,6 +460,11 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
               <sphereGeometry args={[0.048, 24, 16, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55]} />
               <meshStandardMaterial color="#421318" roughness={0.4} />
             </mesh>
+            {/* Subtle rounded upper teeth */}
+            <mesh position={[0, 0.008, 0.018]} scale={[1.15, 0.35, 0.45]}>
+              <capsuleGeometry args={[0.016, 0.032, 8, 12]} />
+              <meshPhysicalMaterial color="#fffdf7" roughness={0.2} clearcoat={0.5} />
+            </mesh>
             {/* Cute pink tongue */}
             <mesh position={[0, -0.024, 0.014]} scale={[1.15, 0.55, 0.8]}>
               <sphereGeometry args={[0.032, 18, 14]} />
@@ -355,9 +504,13 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
 
         {/* LEFT ARM (viewer's left, character's right) */}
         <group ref={rig.leftArmGroup} position={[-0.25, 0.18, 0.04]}>
-          {/* Upper arm */}
-          <mesh position={[0, -0.09, 0]} material={skinMat} castShadow>
-            <capsuleGeometry args={[0.068, 0.15, 12, 20]} />
+          {/* Chef Jacket Sleeve */}
+          <mesh position={[0, -0.075, 0]} material={jacketMat} castShadow>
+            <capsuleGeometry args={[0.078, 0.125, 14, 22]} />
+          </mesh>
+          {/* Rolled Sleeve Cuff */}
+          <mesh position={[0, -0.15, 0]} rotation={[Math.PI / 2, 0, 0]} material={jacketMat} castShadow>
+            <torusGeometry args={[0.072, 0.014, 10, 24]} />
           </mesh>
           {/* Forearm & Hand */}
           <group ref={rig.leftForearmGroup} position={[0, -0.18, 0]}>
@@ -368,7 +521,7 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
             <mesh position={[0, -0.16, 0.03]} scale={[1.05, 0.9, 1.05]} material={skinMat} castShadow>
               <sphereGeometry args={[0.068, 20, 16]} />
             </mesh>
-            {/* 3 Small Brown Claws */}
+            {/* 3 Small Glossy Claws */}
             {[-0.026, 0, 0.026].map((cx, i) => (
               <mesh
                 key={i}
@@ -376,7 +529,7 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
                 rotation={[Math.PI * 0.85, 0, 0]}
                 material={clawMat}
               >
-                <coneGeometry args={[0.012, 0.032, 10]} />
+                <coneGeometry args={[0.012, 0.032, 12]} />
               </mesh>
             ))}
           </group>
@@ -384,8 +537,13 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
 
         {/* RIGHT ARM (viewer's right, character's left) */}
         <group ref={rig.rightArmGroup} position={[0.25, 0.18, 0.04]}>
-          <mesh position={[0, -0.09, 0]} material={skinMat} castShadow>
-            <capsuleGeometry args={[0.068, 0.15, 12, 20]} />
+          {/* Chef Jacket Sleeve */}
+          <mesh position={[0, -0.075, 0]} material={jacketMat} castShadow>
+            <capsuleGeometry args={[0.078, 0.125, 14, 22]} />
+          </mesh>
+          {/* Rolled Sleeve Cuff */}
+          <mesh position={[0, -0.15, 0]} rotation={[Math.PI / 2, 0, 0]} material={jacketMat} castShadow>
+            <torusGeometry args={[0.072, 0.014, 10, 24]} />
           </mesh>
           <group ref={rig.rightForearmGroup} position={[0, -0.18, 0]}>
             <mesh position={[0, -0.08, 0.02]} material={skinMat} castShadow>
@@ -401,7 +559,7 @@ export function ChefCharacter({ rig, showHat = true }: ChefCharacterProps) {
                 rotation={[Math.PI * 0.85, 0, 0]}
                 material={clawMat}
               >
-                <coneGeometry args={[0.012, 0.032, 10]} />
+                <coneGeometry args={[0.012, 0.032, 12]} />
               </mesh>
             ))}
           </group>
